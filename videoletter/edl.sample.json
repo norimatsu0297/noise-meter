@@ -1,0 +1,79 @@
+{
+  "output": {
+    "width": 1920,
+    "height": 1080,
+    "fps": "30000/1001"
+  },
+  "timeline": [
+    {
+      "type": "card",
+      "style": "opening",
+      "dur": 6.0,
+      "label_ja": "",
+      "label_pt": "",
+      "ja": "ブラジルのみなさんへ",
+      "pt": "Aos amigos do Brasil",
+      "sub_ja": "日本の小学校から",
+      "sub_pt": "De uma escola primária do Japão"
+    },
+    {
+      "type": "card",
+      "style": "section",
+      "dur": 4.5,
+      "label_ja": "パート1",
+      "label_pt": "PARTE 1",
+      "ja": "みなさんの質問に答えます",
+      "pt": "Respondendo às perguntas de vocês"
+    },
+    {
+      "type": "card",
+      "style": "question",
+      "dur": 4.0,
+      "label_ja": "しつもん 1",
+      "label_pt": "PERGUNTA 1",
+      "ja": "ここに質問を書く",
+      "pt": "A pergunta em português"
+    },
+    {
+      "type": "card",
+      "style": "answer",
+      "dur": 8.0,
+      "label_ja": "こたえ",
+      "label_pt": "RESPOSTA",
+      "ja": "動画がないときは\nカードで答える",
+      "pt": "Sem vídeo, respondemos\ncom um cartão."
+    },
+    {
+      "type": "clip",
+      "src": "IMG_0000.MOV",
+      "start": 0.0,
+      "end": 12.0,
+      "portrait": false,
+      "subs": [
+        [
+          0.0,
+          4.0,
+          "日本語の字幕",
+          "A legenda em português"
+        ],
+        [
+          4.2,
+          11.5,
+          "改行は \\n で入れる",
+          "Use \\n para quebrar a linha"
+        ]
+      ]
+    },
+    {
+      "type": "card",
+      "style": "ending",
+      "dur": 7.0,
+      "label_ja": "",
+      "label_pt": "",
+      "ja": "お返事 待っています！",
+      "pt": "Esperamos a resposta de vocês!",
+      "sub_ja": "ありがとうございました",
+      "sub_pt": "Muito obrigado!"
+    }
+  ]
+}
