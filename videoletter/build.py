@@ -107,6 +107,33 @@ def build_clip(item, src_dir, work, idx):
     return out
 
 
+def build_photo(item, src_dir, work, idx):
+    """写真を1枚、ゆっくり寄りながら映す。運動会や長小祭りの記録写真用。"""
+    src = os.path.join(src_dir, item["src"])
+    dur = item["dur"]
+    ass = os.path.join(work, f"seg{idx:02d}.ass")
+    caption = [[0.3, dur - 0.3, item.get("ja", ""), item.get("pt", "")]] \
+        if item.get("ja") or item.get("pt") else []
+    write_ass(caption, 0, ass)
+
+    # 写真は縦横比がまちまちなので、切り落とさずに収め、余白はぼかした同じ写真で埋める。
+    zoom = item.get("zoom", 1.06)
+    vf = (f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+          f"gblur=sigma=40,eq=brightness=-0.08[bg];"
+          f"[0:v]scale={W}:{H}:force_original_aspect_ratio=decrease[fg];"
+          f"[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[comp];"
+          f"[comp]scale=w='{W}*(1+{zoom - 1:.4f}*t/{dur})':"
+          f"h='{H}*(1+{zoom - 1:.4f}*t/{dur})':eval=frame,crop={W}:{H}[z];"
+          f"[z]subtitles='{ass}':fontsdir=/usr/share/fonts[v]")
+
+    out = os.path.join(work, f"seg{idx:02d}.mp4")
+    run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-t", f"{dur}", "-i", src,
+         "-f", "lavfi", "-t", f"{dur}", "-i",
+         "anullsrc=channel_layout=stereo:sample_rate=48000",
+         "-filter_complex", vf, "-map", "[v]", "-map", "1:a", *VOPTS, *AOPTS, out])
+    return out
+
+
 def build_card(item, work, idx):
     png = os.path.join(work, f"card{idx:02d}.png")
     cards.render(item, png)
@@ -138,8 +165,10 @@ def main():
         kind = item["type"]
         print(f"[{i + 1}/{len(edl['timeline'])}] {kind}: "
               f"{item.get('src') or item.get('ja', '')[:24]}", flush=True)
-        segments.append(build_clip(item, a.src, a.work, i) if kind == "clip"
-                        else build_card(item, a.work, i))
+        builder = {"clip": lambda: build_clip(item, a.src, a.work, i),
+                   "photo": lambda: build_photo(item, a.src, a.work, i),
+                   "card": lambda: build_card(item, a.work, i)}[kind]
+        segments.append(builder())
 
     lst = os.path.join(a.work, "concat.txt")
     with open(lst, "w", encoding="utf-8") as f:
