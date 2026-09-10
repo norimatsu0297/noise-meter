@@ -94,10 +94,15 @@ def build_clip(item, src_dir, work, idx):
     # 字幕は最後に焼き込む。setpts でクリップ先頭を 0 に揃える。
     vf += f";[v0]subtitles='{ass}':fontsdir=/usr/share/fonts[v]"
 
+    af = "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000"
+    # モンタージュのように次々つなぐ素材は、頭と尻の音をなでてブツ切り音を消す。
+    fade = item.get("afade")
+    if fade:
+        af += f",afade=t=in:st=0:d={fade},afade=t=out:st={dur - fade:.2f}:d={fade}"
+
     out = os.path.join(work, f"seg{idx:02d}.mp4")
     run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start}", "-t", f"{dur}", "-i", src,
-         "-filter_complex", vf,
-         "-af", "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000",
+         "-filter_complex", vf, "-af", af,
          "-map", "[v]", "-map", "0:a:0", *VOPTS, *AOPTS, out])
     return out
 
